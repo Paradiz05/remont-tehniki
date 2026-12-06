@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const draft = {desc: '', photos: []};
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
@@ -144,21 +145,27 @@ const views = {
       <b>2. Марка и модель</b> <span class="muted">(с наклейки на двери или сзади, можно пропустить)</span>
       <input type="text" id="model" placeholder="Например: Midea MFD 45S320 W" value="${esc(store.get('last_model', ''))}">
       <b>3. Что не работает?</b> <span class="muted">Опишите своими словами: что происходит, есть ли код на дисплее, какие звуки, есть ли вода внутри.</span>
-      <textarea id="desc" placeholder="Например: включается, время на дисплее есть, но вода не набирается и не моет. Ошибки нет."></textarea>
+      <textarea id="desc" placeholder="Например: включается, время на дисплее есть, но вода не набирается и не моет. Ошибки нет.">${esc(draft.desc)}</textarea>
       <b>4. Фото</b> <span class="muted">(до 4 штук: панель, код ошибки, место поломки, наклейка с моделью)</span>
       <div class="photos" id="photos"></div>
-      <label class="btn gray block" style="margin:6px 0 14px">&#128247; Добавить фото<input type="file" id="file" accept="image/*" multiple hidden></label>
+      <label class="btn gray block" style="margin:6px 0 14px">&#128247; Добавить фото<input type="file" id="file" accept="image/*" multiple class="vh"></label>
       <button class="btn block" id="go">&#128269; Найти причину</button>
       <div id="out"></div>`;
-    const photos = [];
+    const photos = draft.photos;
+    $('#desc').oninput = e => { draft.desc = e.target.value; };
     const renderPhotos = () => {
       $('#photos').innerHTML = photos.map((p, i) => `<div class="ph"><img src="${p}" alt=""><button data-i="${i}" aria-label="Удалить">&times;</button></div>`).join('');
       $('#photos').querySelectorAll('button').forEach(b => b.onclick = () => { photos.splice(+b.dataset.i, 1); renderPhotos(); });
     };
+    renderPhotos();
     $('#file').addEventListener('change', async e => {
-      for (const f of [...e.target.files].slice(0, 4 - photos.length)) photos.push(await shrink(f));
+      let bad = 0;
+      for (const f of [...e.target.files].slice(0, 4 - photos.length)) {
+        try { photos.push(await shrink(f)); } catch { bad++; }
+      }
       e.target.value = '';
       renderPhotos();
+      $('#out').innerHTML = bad ? `<div class="warn">Не удалось открыть фото: ${bad} шт. Попробуйте другой файл (JPG или PNG).</div>` : '';
     });
     $('#go').onclick = async () => {
       const ap = document.querySelector('input[name=ap]:checked').value;
@@ -172,6 +179,7 @@ const views = {
         const {text, usedModel} = await askAI(ap, model, desc, photos);
         const item = {id: Date.now(), date: new Date().toLocaleString('ru-RU'), ap, model, desc, text, usedModel, thumb: photos[0] ? await thumb(photos[0]) : ''};
         const h = store.get('history', []); h.unshift(item); store.set('history', h.slice(0, 30));
+        draft.desc = ''; draft.photos = [];
         $('#out').innerHTML = resultHtml(item);
       } catch (err) {
         $('#out').innerHTML = `<div class="warn"><b>Не получилось:</b> ${esc(err.message)}</div>`;
