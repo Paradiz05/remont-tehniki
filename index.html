@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ремонт техники - сам себе мастер</title>
+<meta name="description" content="Пошаговые инструкции по ремонту посудомоечных и стиральных машин и ИИ-диагностика по фото">
+<meta name="theme-color" content="#0b5cab">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <button id="back" class="icon-btn" aria-label="Назад" hidden>&#8592;</button>
+  <a href="#/" class="brand">&#128295; Ремонт техники</a>
+  <a href="#/settings" class="icon-btn" aria-label="Настройки">&#9881;</a>
+</header>
+<main id="app"></main>
+<nav class="tabs">
+  <a href="#/" data-tab="home"><span>&#127968;</span>Главная</a>
+  <a href="#/diagnose" data-tab="diagnose"><span>&#128247;</span>ИИ-диагноз</a>
+  <a href="#/codes" data-tab="codes"><span>&#9888;</span>Коды</a>
+  <a href="#/history" data-tab="history"><span>&#128203;</span>История</a>
+</nav>
+<script src="data/guides.js"></script>
+<script src="data/codes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
