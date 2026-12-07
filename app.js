@@ -178,8 +178,9 @@ const views = {
       $('#go').disabled = true;
       $('#out').innerHTML = '<div class="spinner"></div><p class="muted" style="text-align:center">ИИ изучает поломку... обычно 20-60 секунд</p>';
       try {
-        const {text, usedModel} = await askAI(ap, model, desc, photos);
-        const item = {id: Date.now(), date: new Date().toLocaleString('ru-RU'), ap, model, desc, text, usedModel, thumb: photos[0] ? await thumb(photos[0]) : ''};
+        const sent = photos.slice();
+        const {text, usedModel} = await askAI(ap, model, desc, sent);
+        const item = {id: Date.now(), date: new Date().toLocaleString('ru-RU'), ap, model, desc, text, usedModel, thumb: sent[0] ? await thumb(sent[0]) : ''};
         const h = store.get('history', []); h.unshift(item); store.set('history', h.slice(0, 30));
         draft.desc = ''; draft.photos = [];
         $('#out').innerHTML = resultHtml(item);
