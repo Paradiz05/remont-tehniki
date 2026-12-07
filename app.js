@@ -153,6 +153,8 @@ const views = {
       <div id="out"></div>`;
     const photos = draft.photos;
     $('#desc').oninput = e => { draft.desc = e.target.value; };
+    $('#model').oninput = e => store.set('last_model', e.target.value.trim());
+    document.querySelectorAll('input[name=ap]').forEach(r => r.onchange = () => store.set('last_appliance', r.value));
     const renderPhotos = () => {
       $('#photos').innerHTML = photos.map((p, i) => `<div class="ph"><img src="${p}" alt=""><button data-i="${i}" aria-label="Удалить">&times;</button></div>`).join('');
       $('#photos').querySelectorAll('button').forEach(b => b.onclick = () => { photos.splice(+b.dataset.i, 1); renderPhotos(); });
